@@ -292,6 +292,52 @@
   .qfeedback.good{background:var(--ok-soft);color:var(--ok)}
   .qfeedback.bad{background:var(--seal-soft);color:var(--seal)}
 
+  /* ── quiz: scope · 진행 · 결과 ── */
+  .qcap{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--line-strong);margin:14px 0 6px}
+  .qcap:first-child{margin-top:0}
+  .qscope{display:flex;gap:6px}
+  .qscope button{
+    flex:1 1 0;min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;gap:5px;
+    border:1px solid var(--line);background:transparent;color:var(--ink-soft);
+    font-family:inherit;font-size:12px;font-weight:600;border-radius:2px;cursor:pointer;padding:0 4px;white-space:nowrap;
+  }
+  .qscope button b{
+    font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--muted);
+    background:var(--paper-deep);border-radius:999px;padding:2px 5px;line-height:1;
+  }
+  .qscope button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .qscope button[aria-pressed="true"] b{background:rgba(255,255,255,.18);color:var(--paper)}
+  .qhint{font-size:11px;line-height:1.55;color:var(--line-strong);margin:10px 0 0}
+  .qbtns{display:grid;gap:8px;margin-top:4px}
+  .qbtns .btn{width:100%}
+  .qprog{height:3px;background:var(--paper-deep);border-radius:2px;overflow:hidden;margin:0 0 7px}
+  .qprog i{display:block;height:100%;background:var(--ink);transition:width .3s ease}
+  .qmetarow{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+  #qmark{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:var(--muted)}
+  #qmark[hidden]{display:none}
+  #qmark button{
+    font-family:inherit;font-size:11.5px;font-weight:600;padding:6px 10px;border:1px solid var(--line);
+    background:transparent;color:var(--ink-soft);border-radius:2px;cursor:pointer;
+  }
+  #qmark button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .qresult{margin-top:2px}
+  .qres-kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--muted);margin:0 0 10px}
+  .qres-score{display:flex;align-items:baseline;gap:7px}
+  .qres-score b{font-size:38px;font-weight:700;line-height:1;letter-spacing:-.02em}
+  .qres-score span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .qres-bar{height:4px;background:var(--paper-deep);border-radius:2px;overflow:hidden;margin:10px 0 12px}
+  .qres-bar i{display:block;height:100%;background:var(--ok);transition:width .3s ease}
+  .qres-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:16px}
+  .qres-stats div{border:1px solid var(--line);border-radius:2px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+  .qres-stats span{font-size:10px;color:var(--muted)}
+  .qres-stats b{font-family:var(--mono);font-size:14px}
+  .qres-h{font-size:10px;letter-spacing:.16em;color:var(--muted);margin:0 0 8px;font-weight:700}
+  .qmiss{display:grid;gap:6px;margin-bottom:14px}
+  .qmissrow{display:flex;align-items:baseline;gap:8px;border:1px solid var(--line);border-radius:2px;padding:7px 10px;background:var(--paper)}
+  .qmissrow b{font-size:20px;font-weight:600;line-height:1.1;flex:0 0 auto}
+  .qmissrow span{font-size:12px;color:var(--ink-soft)}
+  .qmissrow i{margin-left:auto;font-family:var(--mono);font-style:normal;font-size:9.5px;color:var(--seal);flex:0 0 auto}
+
   /* ── radical view ── */
   .note{font-size:12.5px;color:var(--muted);line-height:1.6;margin:0 0 14px}
   .radgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
@@ -565,10 +611,16 @@
         <span class="count" id="quizScore">0 / 0</span>
       </div>
       <div class="quiz-body">
+        <div class="qcap">출제 범위</div>
+        <div class="seg qscope" id="qscope">
+          <button data-scope="unlearn" aria-pressed="false"><span>안 외운</span><b>0</b></button>
+          <button data-scope="known" aria-pressed="false"><span>외운</span><b>0</b></button>
+          <button data-scope="all" aria-pressed="false"><span>전체</span><b>0</b></button>
+        </div>
+        <div class="qcap">문제 방식</div>
         <div class="seg" id="qmode">
           <button data-mode="h2m" aria-pressed="true">한자 → 훈음</button>
           <button data-mode="m2h" aria-pressed="false">훈음 → 한자</button>
-          <button data-mode="wrong" aria-pressed="false">오답만</button>
         </div>
         <div id="qArea"></div>
       </div>
@@ -904,6 +956,7 @@ const state = {
   level: "9급", tab: "study", idx: 0, revealed: false, unlearn: false,
   radical: null, pairKind: "syn", pairIdx: 0, pairRevealed: false,
   qMode: "h2m", quiz: null, pquiz: null,
+  qScope: null, qQueue: null, qIdx: 0, qScore: {ok:0,bad:0}, qMiss: [], qResult: false, qLabel: "",
   solvedIdioms: new Set(), idiomMiss: {}, idiomOpen: null,
   search: "", listShown: 300
 };
@@ -942,7 +995,7 @@ function buildShell(){
   ).join("");
   $$("#levels .chip").forEach(b=>b.addEventListener("click",()=>{
     state.level = b.dataset.level; state.idx = 0; state.revealed = false;
-    state.quiz = null; $("#qArea").innerHTML = "";
+    resetQuizState();
     store.sset("hanja_level", state.level);
     syncShell(); renderAll();
     scrollChipIntoView(b, "#levels");
@@ -958,12 +1011,15 @@ function buildShell(){
     state.unlearn = !state.unlearn;
     store.set("hanja_unlearn", state.unlearn ? "1" : "0");
     state.idx = 0; state.revealed = false; state.listShown = 300;
-    state.quiz = null; $("#qArea").innerHTML = "";
+    state.qScope = state.unlearn ? "unlearn" : "all";
+    resetQuizState();
     renderAll();
   });
   $("#doneOff").addEventListener("click", ()=>{
     if (!state.unlearn) return;
     state.unlearn = false; store.set("hanja_unlearn", "0"); state.idx = 0;
+    state.qScope = "all";
+    resetQuizState();
     renderAll();
   });
 }
@@ -983,6 +1039,7 @@ function refreshFilterUI(){
   const n = unlearnCount(state.level);
   $("#unlearnN").textContent = n.toLocaleString("ko-KR");
   $("#unlearnBtn").setAttribute("aria-pressed", String(state.unlearn));
+  refreshScopeUI();
   const hint = $("#filterHint");
   hint.hidden = !state.unlearn;
   if (state.unlearn){
@@ -1058,7 +1115,7 @@ function renderStudy(){
 
   $("#padChar").textContent = d.c;
   clearPad();
-  if (!state.quiz && !$("#qArea").children.length) renderQuizStart();
+  if (!state.quiz && !state.qQueue) renderQuizStart();
   refreshFilterUI();
 }
 
@@ -1125,86 +1182,220 @@ $("#padGuide").addEventListener("click", ()=>{
 });
 
 /* ── hanja quiz ── */
+const QSCOPE_LABEL = { unlearn:"안 외운 한자", known:"외운 한자", all:"전체" };
+function curScope(){ return state.qScope || (state.unlearn ? "unlearn" : "all"); }
+function scopePool(scope){
+  const base = levelList(state.level);
+  if (scope === "known") return base.filter(d=>statusOf(d.c)==="known");
+  if (scope === "all") return base;
+  return base.filter(d=>statusOf(d.c)!=="known");
+}
+function scopeCounts(){
+  const base = levelList(state.level);
+  const un = base.filter(d=>statusOf(d.c)!=="known").length;
+  return { unlearn:un, known:base.length-un, all:base.length };
+}
+function refreshScopeUI(){
+  const c = scopeCounts(), sc = curScope();
+  $$("#qscope button").forEach(b=>{
+    const k = b.dataset.scope;
+    b.setAttribute("aria-pressed", String(k===sc));
+    const n = b.querySelector("b"); if (n) n.textContent = c[k].toLocaleString("ko-KR");
+  });
+}
+function wrongPool(){ return CHARS.filter(d=>wrongOf(d.c)>0); }
+/* 이전 버전 호환: 현재 범위의 출제 풀 */
+function pickPool(){ return scopePool(curScope()); }
+function resetQuizState(){
+  state.quiz = null; state.qQueue = null; state.qIdx = 0;
+  state.qScore = { ok:0, bad:0 }; state.qMiss = []; state.qResult = false; state.qLabel = "";
+  const area = $("#qArea"); if (area) area.innerHTML = "";
+}
+function resetQuiz(){ resetQuizState(); renderQuizStart(); }
 $("#qmode").addEventListener("click", e=>{
   const b = e.target.closest("button[data-mode]"); if(!b) return;
   state.qMode = b.dataset.mode;
   $$("#qmode button").forEach(x=>x.setAttribute("aria-pressed", x===b ? "true":"false"));
-  state.quiz = null; $("#qArea").innerHTML = "";
-  renderQuizStart();
+  resetQuiz();
 });
-function renderQuizStart(){
-  const area = $("#qArea");
-  if (state.quiz){
-    const q = state.quiz;
-    area.innerHTML = `
-      ${q.mode==="m2h" ? `<div class="qtext">${q.prompt}<small>${q.sub||""}</small></div>` : `<div class="qhanja">${q.prompt}</div>`}
-      <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="num">${"ABCD"[i]}</span><span>${o}</span></button>`).join("")}</div>
-      <div class="qfeedback" id="qfb"></div>
-      <div class="qfoot"><span>${q.mode==="wrong"?"오답 복습":"랜덤 출제"}</span><span id="qnext"></span></div>`;
-    $$("#qArea .opt").forEach(b=>b.addEventListener("click", ()=>answerQuiz(parseInt(b.dataset.i,10))));
-    return;
-  }
-  const list = levelList(state.level);
-  const wrongPool = CHARS.filter(d=>wrongOf(d.c)>0);
-  const pool = state.qMode==="wrong" ? wrongPool : (state.unlearn ? notKnown(list) : list);
-  const poolN = pool.length;
-  area.innerHTML = `
-    <p class="note" style="margin:2px 0 12px">${state.qMode==="wrong"
-      ? (wrongPool.length ? `틀린 글자 ${wrongPool.length}자를 모아 다시 냅니다.` : "아직 틀린 글자가 없어요. 먼저 퀴즈를 풀어 보세요.")
-      : (state.unlearn
-        ? (poolN ? `안 외운 ${poolN.toLocaleString("ko-KR")}자에서 네지선다로 냅니다.` : "이 급수에는 안 외운 글자가 없어요. 필터를 끄면 전체에서 납니다.")
-        : `지금 고른 급수 ${list.length.toLocaleString("ko-KR")}자에서 네지선다로 냅니다.`)}</p>
-    <button class="btn solid" id="qStart" ${poolN? "":"disabled"}>퀴즈 시작</button>`;
-  const b = $("#qStart"); if (b) b.addEventListener("click", ()=>{
-    if (state.qMode==="wrong" && !wrongPool.length){ toast("오답 기록이 없어요"); return; }
-    nextQuestion();
-  });
+$("#qscope").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-scope]"); if(!b) return;
+  state.qScope = b.dataset.scope;
+  resetQuiz();
+});
+function startQuiz(pool, label){
+  if (!pool || !pool.length) return;
+  state.qQueue = shuffle(pool);
+  state.qIdx = 0;
+  state.qScore = { ok:0, bad:0 };
+  state.qMiss = [];
+  state.qResult = false;
+  state.quiz = null;
+  state.qLabel = label || QSCOPE_LABEL[curScope()];
+  nextQuestion();
 }
-function pickPool(){
-  if (state.qMode==="wrong"){
-    const wrong = CHARS.filter(d=>wrongOf(d.c)>0);
-    return wrong.length ? wrong : null;
+/* 정답 1 + 같은 급수(부족하면 전체)에서 중복 없는 오답 3 */
+function makeOptions(d, labelOf){
+  const answer = labelOf(d);
+  const same = CHARS.filter(x=>x.lv===d.lv);
+  const src = same.length >= 4 ? same : CHARS;
+  const seen = new Set([answer]);
+  const picks = [];
+  for (const x of shuffle(src)){
+    if (x.c === d.c) continue;
+    const l = labelOf(x);
+    if (seen.has(l)) continue;
+    seen.add(l); picks.push(l);
+    if (picks.length === 3) break;
   }
-  const base = levelList(state.level);
-  return state.unlearn ? notKnown(base) : base;
+  return shuffle([answer, ...picks]);
 }
 function nextQuestion(){
-  const pool = pickPool();
-  if (!pool || !pool.length){ renderQuizStart(); return; }
-  const d = sample(pool,1)[0];
-  const distract = sample(CHARS.filter(x=>x.c!==d.c),3);
-  if (state.qMode==="m2h" || state.qMode==="wrong"){
-    const opts = shuffle([d.c, ...distract.map(x=>x.c)]);
-    state.quiz = { mode:"m2h", d, prompt:d.hun, sub:d.words.join(" · "), opts, ans:opts.indexOf(d.c), done:false };
-  } else {
-    const opts = shuffle([d.hun, ...distract.map(x=>x.hun)]);
-    state.quiz = { mode:"h2m", d, prompt:d.c, opts, ans:opts.indexOf(d.hun), done:false };
-  }
+  if (!state.qQueue || !state.qQueue.length){ renderQuizStart(); return; }
+  if (state.qIdx >= state.qQueue.length){ state.quiz = null; state.qResult = true; renderQuizResult(true); return; }
+  const d = state.qQueue[state.qIdx];
+  const mode = state.qMode === "m2h" ? "m2h" : "h2m";
+  const opts = mode === "m2h" ? makeOptions(d, x=>x.c) : makeOptions(d, x=>x.hun);
+  state.quiz = {
+    mode, d,
+    prompt: mode==="m2h" ? d.hun : d.c,
+    sub: mode==="m2h" ? d.words.join(" · ") : "",
+    opts, ans: opts.indexOf(mode==="m2h" ? d.c : d.hun),
+    done:false, picked:-1
+  };
   renderQuizStart();
 }
-function answerQuiz(i){
-  const q = state.quiz; if(!q || q.done) return;
-  q.done = true;
-  const good = i === q.ans;
-  $$("#qArea .opt").forEach((b,bi)=>{
-    b.disabled = true;
-    if (bi===q.ans) b.classList.add("correct");
-    if (bi===i && !good) b.classList.add("wrong");
+function renderQuizStart(){
+  refreshScopeUI();
+  if (state.qResult){ renderQuizResult(state.qIdx >= (state.qQueue ? state.qQueue.length : 0)); return; }
+  if (state.quiz){ renderQuestion(); return; }
+  const area = $("#qArea");
+  const scope = curScope();
+  const pool = scopePool(scope);
+  const n = pool.length;
+  const wrongN = wrongPool().length;
+  $("#quizScore").textContent = "0 / " + n.toLocaleString("ko-KR");
+  const lead = {
+    unlearn: `안 외운 ${n.toLocaleString("ko-KR")}자를 한 번씩, 중복 없이 모두 냅니다.`,
+    known: `외운 ${n.toLocaleString("ko-KR")}자만 모아 다시 냅니다.`,
+    all: `이 급수 ${n.toLocaleString("ko-KR")}자를 한 번씩, 중복 없이 모두 냅니다.`
+  }[scope];
+  const empty = {
+    unlearn: "이 급수에는 안 외운 한자가 없어요. ‘외운 한자’나 ‘전체’로 풀어 보세요.",
+    known: "아직 ‘외웠어요’로 표시한 한자가 없어요. 카드에서 외웠어요를 누르면 여기에 모입니다.",
+    all: "이 급수에는 출제할 한자가 없어요."
+  }[scope];
+  area.innerHTML = `
+    <p class="note" style="margin:2px 0 12px">${n ? lead : empty}</p>
+    <div class="qbtns">
+      <button class="btn solid" id="qStart" ${n ? "" : "disabled"}>퀴즈 시작${n ? ` · ${n.toLocaleString("ko-KR")}문제` : ""}</button>
+      ${wrongN ? `<button class="btn ghost" id="qWrongStart">틀린 글자만 풀기 · ${wrongN}자</button>` : ""}
+    </div>
+    ${n ? `<p class="qhint">문제는 매번 다른 순서로 섞여 나오고, 같은 글자는 한 번만 나옵니다. 풀다가 「지금까지 결과 보기」로 중간 점검할 수 있어요.</p>` : ""}`;
+  const b = $("#qStart");
+  if (b) b.addEventListener("click", ()=>startQuiz(pool));
+  const wb = $("#qWrongStart");
+  if (wb) wb.addEventListener("click", ()=>{
+    const wp = wrongPool();
+    if (!wp.length){ toast("오답 기록이 없어요"); return; }
+    startQuiz(wp, "틀린 글자");
   });
-  const fb = $("#qfb");
-  if (good){
-    fb.className = "qfeedback show good";
-    fb.textContent = `정답! ${q.d.c} ${q.d.hun} — ${q.d.tip}`;
-    state.score = state.score || {ok:0,n:0}; state.score.ok++; state.score.n++;
-  } else {
-    addWrong(q.d.c);
-    fb.className = "qfeedback show bad";
-    fb.textContent = `아쉽네요. 정답은 ${q.d.c} ${q.d.hun}. 오답 노트에 담아 두었어요.`;
-    state.score = state.score || {ok:0,n:0}; state.score.n++;
+}
+function renderQuestion(){
+  const q = state.quiz, total = state.qQueue.length, pos = state.qIdx + 1;
+  const solved = state.qScore.ok + state.qScore.bad;
+  const pct = Math.round(solved / total * 100);
+  $("#quizScore").textContent = `${pos} / ${total.toLocaleString("ko-KR")}`;
+  $("#qArea").innerHTML = `
+    <div class="qprog"><i style="width:${pct}%"></i></div>
+    <div class="qmetarow"><span>문제 ${pos} / ${total.toLocaleString("ko-KR")}</span><span id="qTally">정답 ${state.qScore.ok} · 오답 ${state.qScore.bad}</span></div>
+    ${q.mode==="m2h" ? `<div class="qtext">${q.prompt}<small>${q.sub||""}</small></div>` : `<div class="qhanja">${q.prompt}</div>`}
+    <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="num">${"ABCD"[i]}</span><span>${o}</span></button>`).join("")}</div>
+    <div class="qfeedback" id="qfb"></div>
+    <div id="qmark" hidden></div>
+    <div class="qfoot"><span>${state.qLabel || QSCOPE_LABEL[curScope()]} · ${q.mode==="m2h" ? "훈음 → 한자" : "한자 → 훈음"}</span><span id="qnext"></span></div>
+    <div class="qbtns" style="margin-top:10px"><button class="btn small ghost" id="qStop">지금까지 결과 보기</button></div>`;
+  $$("#qArea .opt").forEach(b=>{
+    const i = parseInt(b.dataset.i, 10);
+    b.addEventListener("click", ()=>answerQuiz(i));
+    if (q.done){
+      b.disabled = true;
+      if (i === q.ans) b.classList.add("correct");
+      if (i === q.picked && q.picked !== q.ans) b.classList.add("wrong");
+    }
+  });
+  if (q.done){
+    const fb = $("#qfb");
+    const good = q.picked === q.ans;
+    fb.className = "qfeedback show " + (good ? "good" : "bad");
+    fb.textContent = good
+      ? `정답! ${q.d.c} ${q.d.hun}${q.d.tip ? " — " + q.d.tip : ""}`
+      : `아쉽네요. 정답은 ${q.d.c} ${q.d.hun}. 오답 노트에 담아 두었어요.`;
+    renderMarkRow(q.d);
+    const last = pos >= total;
+    $("#qnext").innerHTML = `<button class="btn small solid" data-act="next" style="min-height:34px">${last ? "결과 보기 →" : "다음 문제 →"}</button>`;
+    $("#qnext button").addEventListener("click", ()=>{ state.qIdx++; nextQuestion(); });
   }
-  $("#quizScore").textContent = `${state.score.ok} / ${state.score.n}`;
-  $("#qnext").innerHTML = `<button class="btn small solid" data-act="next" style="min-height:34px">다음 문제 →</button>`;
-  $("#qnext button").addEventListener("click", nextQuestion);
+  $("#qStop").addEventListener("click", ()=>{ state.qResult = true; renderQuizResult(false); });
+}
+function renderMarkRow(d){
+  const box = $("#qmark"); if (!box) return;
+  const st = statusOf(d.c);
+  box.hidden = false;
+  box.innerHTML = `<span>이 글자</span>
+    <button data-mark="known" aria-pressed="${st==="known" ? "true":"false"}">외웠어요 ✓</button>
+    <button data-mark="again" aria-pressed="${st==="again" ? "true":"false"}">다시 볼래요</button>`;
+  $$("#qmark button").forEach(b=>b.addEventListener("click", ()=>{
+    setStatus(d.c, b.dataset.mark);
+    toast(b.dataset.mark==="known" ? "외운 글자로 표시했어요" : "다시 볼 글자로 표시했어요");
+    renderMarkRow(d); refreshScopeUI();
+  }));
+}
+function answerQuiz(i){
+  const q = state.quiz; if (!q || q.done) return;
+  q.done = true; q.picked = i;
+  if (i === q.ans){
+    state.qScore.ok++;
+  } else {
+    state.qScore.bad++;
+    addWrong(q.d.c);
+    if (!state.qMiss.some(x=>x.c===q.d.c)) state.qMiss.push(q.d);
+  }
+  renderQuestion();
+}
+function renderQuizResult(finished){
+  const total = state.qQueue ? state.qQueue.length : 0;
+  const okN = state.qScore.ok, badN = state.qScore.bad, solved = okN + badN;
+  const rate = solved ? Math.round(okN / solved * 100) : 0;
+  const miss = state.qMiss || [];
+  const pool = scopePool(curScope());
+  $("#quizScore").textContent = `${solved} / ${total.toLocaleString("ko-KR")}`;
+  $("#qArea").innerHTML = `
+    <div class="qresult">
+      <p class="qres-kicker">${finished ? "다 풀었어요" : "지금까지의 결과"} · ${state.qLabel || QSCOPE_LABEL[curScope()]} ${total.toLocaleString("ko-KR")}문제</p>
+      <div class="qres-score"><b>${okN}</b><span>/ ${solved} 정답</span></div>
+      <div class="qres-bar"><i style="width:${rate}%"></i></div>
+      <div class="qres-stats">
+        <div><span>정답</span><b>${okN}</b></div>
+        <div><span>오답</span><b>${badN}</b></div>
+        <div><span>정답률</span><b>${rate}%</b></div>
+      </div>
+      <h4 class="qres-h">오답 노트${miss.length ? ` · ${miss.length}자` : ""}</h4>
+      ${miss.length
+        ? `<div class="qmiss">${miss.map(d=>`<div class="qmissrow"><b>${d.c}</b><span>${d.hun}</span><i>틀림 ${wrongOf(d.c)}회</i></div>`).join("")}</div>`
+        : `<p class="note" style="margin:0 0 14px">${solved ? "틀린 글자가 없어요. 깔끔합니다." : "아직 푼 문제가 없어요."}</p>`}
+      <div class="qbtns">
+        ${finished ? "" : `<button class="btn solid" id="qResume">이어서 풀기 · ${state.qIdx+1}번 문제</button>`}
+        ${miss.length ? `<button class="btn ${finished ? "solid" : "ghost"}" id="qRetryMiss">틀린 글자 다시 풀기 · ${miss.length}</button>` : ""}
+        ${pool.length ? `<button class="btn ghost" id="qRestart">새로 풀기 · ${pool.length.toLocaleString("ko-KR")}문제</button>` : ""}
+      </div>
+    </div>`;
+  const r = $("#qResume");
+  if (r) r.addEventListener("click", ()=>{ state.qResult = false; renderQuizStart(); });
+  const rm = $("#qRetryMiss");
+  if (rm) rm.addEventListener("click", ()=>startQuiz(miss.slice(), "틀린 글자"));
+  const rs = $("#qRestart");
+  if (rs) rs.addEventListener("click", ()=>startQuiz(pool));
 }
 
 /* ── radicals ── */
