@@ -1246,7 +1246,12 @@ function openChar(c){
   if (state.unlearn && statusOf(c)==="known"){   // 미암기 필터 중에 외운 글자를 열면 필터를 풀어 그 글자를 보여 준다
     state.unlearn = false; store.set("hanja_unlearn", "0");
   }
-  state.level = d.lv; state.idx = levelList(d.lv).findIndex(x=>x.c===c); state.revealed = true;
+  const base = levelList(d.lv);
+  const shownList = state.unlearn ? notKnown(base) : base;
+  state.level = d.lv;
+  state.idx = shownList.findIndex(x=>x.c===c);
+  if (state.idx < 0){ state.unlearn = false; store.set("hanja_unlearn", "0"); state.idx = base.findIndex(x=>x.c===c); }
+  state.revealed = true;
   state.tab = "study";
   store.sset("hanja_level", state.level); store.sset("hanja_tab", state.tab);
   syncShell(); renderAll(); window.scrollTo({top:0, behavior:"instant"});
